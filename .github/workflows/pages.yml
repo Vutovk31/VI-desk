@@ -1,4 +1,4 @@
-name: Synthetic demo CI and Pages
+name: Full Workspace CI and Pages
 on:
   push:
     branches: [main]
@@ -15,6 +15,7 @@ jobs:
           node-version: '22'
       - run: node tests/core.cjs
       - run: node --check docs/demo.js
+      - run: node tests/workspace.cjs
       - name: Public file allowlist
         run: |
           python - <<'PY'
