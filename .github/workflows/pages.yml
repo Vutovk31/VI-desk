@@ -1,0 +1,43 @@
+name: Synthetic demo CI and Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/core.cjs
+      - run: node --check docs/demo.js
+      - name: Public file allowlist
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          expected = {'.nojekyll','index.html','style.css','core.js','demo.js'}
+          assert {str(p.relative_to('docs')) for p in Path('docs').rglob('*') if p.is_file()} == expected
+          PY
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
