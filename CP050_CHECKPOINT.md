@@ -1,0 +1,2 @@
+# CP050 Lite
+CP048 public base retained. Browser-local Lite view, native Kubov import and private JSON group package, rolling 28-day range and day editor with isolated scenario. Advanced workspace folded. No private data in repository. Core checks are not corporate payroll certification or browser UAT. Historical organization, independent forecast calibration and strict cohort policy remain open. GitHub Pages artifact names include run and attempt; delay is mitigation, not proof of service reliability.
