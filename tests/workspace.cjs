@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const raw=fs.readFileSync('docs/index.html'),html=raw.toString('utf8');
-assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),'89b3056d47334f0c95c144e17afcf35f82e522bdc6d0c296144b5f85c4486d94','RESET009.1 HTML');
+assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),'4b8826c5015c1cb56a13019c76ffca5ca3df351a181b8c69a01fd824f5ac1eb0','RESET010 HTML');
 assert.ok(html.includes("connect-src 'none'"));
 assert.ok(!/<script\b[^>]*\bsrc\s*=|<iframe\b|<form\b|\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/i.test(html));
 for(const id of ['downloadHtml','files','cards','dayCards','c45Panel','p6Mode','p6Run','c45Calc','c45History'])assert.ok(html.includes('id="'+id+'"'),id);
@@ -15,3 +15,4 @@ console.log('PASS audited release SHA-256, standalone UI, CSP and script/worker 
 assert.ok(!/lite050|window\.cp48Candidate\s*=/.test(html));for(const id of ['cp51People','cp51OrgSave','cp51Slide','cp51Graph','cp51Days','cp51Fill','cp51Package','cp51Read'])assert.ok(html.includes('id="'+id+'"'),id);assert.ok(html.includes('function cp051()'));assert.ok(html.includes('cp51fold'));console.log('PASS CP051 original workspace and additive compact controls');
 
 for(const token of ["function pivotRead(", "function mergeDaily(", "id=\"pvM\"", "period:'fixed'", "sp=p;const o=sum", "await unzip(await f.arrayBuffer(),true)"])assert.ok(html.includes(token),token);
+
