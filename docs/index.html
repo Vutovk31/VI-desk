@@ -1090,7 +1090,7 @@ const sum=xs=>xs.length&&xs.every(x=>x!=null)?sumSafe(xs):null;
 const dates=(a,b)=>a<=b?iso(a)+' — '+iso(b):'ещё не началось';
 const rub=n=>n==null?'—':nf.format(n)+' ₽';
 // Reuse exact cp43CR contract: 0 below 100, continuous increment, cap. This is explicitly a scenario.
-window.payFor9=payout;window.ruleFor9=m=>rules[JSON.stringify([ORG_NAMES.company,ORG_NAMES.key,m])]||defaults();function payout(o,s,x){if(!Number.isSafeInteger(o)||o<=0||!Number.isSafeInteger(s)||s<0||!x.ack||!validRule(x))return null;const den=BigInt(o)*cp43Parse(x.plan),num=BigInt(s)*10000n*1000000n,cap=BigInt(x.cap)*den;if(num<100n*den)return 0;const n=num<cap?num:cap;return Number(cp43Round(BigInt(x.base)*den+BigInt(x.step)*(n-100n*den),den));}
+window.homeRule=()=>{syncRule();return config()};window.payFor9=payout;window.ruleFor9=m=>rules[JSON.stringify([ORG_NAMES.company,ORG_NAMES.key,m])]||defaults();function payout(o,s,x){if(!Number.isSafeInteger(o)||o<=0||!Number.isSafeInteger(s)||s<0||!x.ack||!validRule(x))return null;const den=BigInt(o)*cp43Parse(x.plan),num=BigInt(s)*10000n*1000000n,cap=BigInt(x.cap)*den;if(num<100n*den)return 0;const n=num<cap?num:cap;return Number(cp43Round(BigInt(x.base)*den+BigInt(x.step)*(n-100n*den),den));}
 function cards(id,items){g(id).replaceChildren(...items.map(([label,v,sub])=>kpi(label,v,sub)));}
 function metricFor(m,r,x){const profile={period:x.period,field:'s',plan:validRule(x)?x.plan:100,from:g('month').value,to:g('month').value,origin:'Единый план отдела',kind:'personal'};return window.vdsR8Evaluate(m,r,profile);}
 function update(r){syncRule();const x=config();if(!r)return;const ns=r.rows.map(z=>z.m),a=ns.map(m=>metricFor(m,r,x)),p=forecastPeriod(g('month').value,r.p.cut,r.p.cut,x.period==='month'?'month':'fixed'),sp=p;const o=sum(a.map(z=>z.o)),s=sum(a.map(z=>z.s)),fo=sum(a.map(z=>z.fo)),fs=sum(a.map(z=>z.fs)),cr=ratio(s,o),fc=ratio(fs,fo);const planOK=validRule(x)&&ns.length>0&&ns.every(eligible);const plan=planOK?x.plan:null;const kpiNow=plan&&cr!=null?100*cr/plan:null,kpiFuture=plan&&fc!=null?100*fc/plan:null;
@@ -1235,19 +1235,6 @@ function commit(parsed,file){
   say(text);
  }catch(e){restore(before);throw e;}
 }
-const pv=el('section');pv.className='panel';pv.id='r9Pivot';pv.hidden=true;
-pv.innerHTML=`<div class="row"><h2 class="grow">Конверсия группы</h2><button id="pvBack">Дневной отчёт и организация</button></div>
-<div class="r8fields"><label>Дата среза Кубов<select id="pvD"></select></label><strong id="interval9"></strong></div>
-<details id="pick9"><summary id="size9">Выбрать сотрудников</summary><div class="row"><input id="find9" placeholder="Поиск по ФИО" class="grow"><button id="all9">Выбрать найденных</button><button id="none9">Снять все</button></div><div id="names9"></div><small>Выбор сохраняется в этом браузере. На общем ПК снимите все галочки после работы.</small></details>
-<p id="quality9" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Менеджер</th><th>Оформлено</th><th>Отгружено</th><th>CR периода</th><th>CR к концу</th><th>Выполнение к концу</th><th>K2, ₽</th><th>Доход, ₽</th></tr></thead><tbody id="group9"></tbody></table></div>
-<details><summary>План и прогноз дохода на месяц</summary><div class="r8fields" id="rates9"></div><label><input type="checkbox" id="ack9"> Применить сценарий K2. Ниже плана премия равна нулю, выше плана рост линейный до предела.</label><p>Доход = оклад + прочие выплаты + K2. Общие условия для выбранной группы. Пустое поле означает неизвестную сумму. Сценарий хранится отдельно от настроек организации.</p></details>
-<details><summary>Расчёт и допущения</summary><label><input type="checkbox" id="tail9"> Срез совпадает с датой выгрузки, последующие дни пустые в Кубах</label><p>Только при этом допущении строка конца месяца даёт объём с начала периода по срез. Если после среза есть рост или пропуски, режим блокируется для сотрудника. Дату неполного дня выбирайте с осторожностью.</p>
-<p>Изменение за день равно новым заказам минус выбывшие 28 дней назад. Положительные изменения задают минимум. Неизвестный остаток распределяем равномерно между допустимыми днями. Без допущения учитываем и дни до периода при распределении, затем исключаем их. Диапазон в деталях показывает возможные объёмы без этого допущения.</p><p>Прогноз продолжает средний темп по будням и выходным отдельно, при отсутствии наблюдений берётся общий темп. Модель экспериментальная. Точный итог доступен по закрытой строке конца месяца. Пропуски не заменяются нулями.</p></details>
-<details id="detail9"><summary>По дням и исходные срезы</summary><select id="pvM"></select><p id="bounds9"></p><div class="tablewrap"><table><thead><tr><th>Дата</th><th>Оформлено ≈</th><th>Отгружено ≈</th><th>Кубы · оформлено 28</th><th>Кубы · отгружено 28</th></tr></thead><tbody id="pvRows"></tbody></table></div></details>`;
-status.after(pv);
-document.head.append(el('style','body.pivot9 main > :not(.top):not(#r9Pivot):not(#r9ImportStatus),body.pivot9 #export,body.pivot9 #sourceTag,body.pivot9 #downloadHtml{display:none!important}#names9{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));max-height:230px;overflow:auto;gap:8px;padding:10px}#r9Pivot input[type=checkbox]{width:auto;height:auto;margin-right:7px}#r9Pivot label:has(input[type=checkbox]){display:block}#r9Pivot details{padding:12px 0}#r9Pivot summary{cursor:pointer;font-weight:700}#r9Pivot .tablewrap{overflow:auto;max-height:480px}#group9 td:first-child{text-align:left;white-space:normal;min-width:165px}#group9 td:nth-child(5){font-weight:800}#group9 tr:last-child{font-weight:bold}'));
-function leave(){pv.hidden=true;document.body.classList.remove('pivot9')}
-g('pvBack').onclick=leave;
 function infer9(map,k,start,cut,end,tail){
  const n=cut-start+1,last=map.get(cut)?.[k];
  if(last==null)return null;
@@ -1270,51 +1257,119 @@ function infer9(map,k,start,cut,end,tail){
  for(let i=cut+1;i<=end;i++){const b=a.filter((_,j)=>weekend(start+j)===weekend(i));f+=b.length?b.reduce((x,y)=>x+y,0)/b.length:v/n}
  return {a,v,lo:n===28?last:min,hi:last,f:Math.round(f)}
 }
-function showPivot(p,file){
- const by=new Map(),dates=new Set();
- for(const r of p.rows.values()){if(!by.has(r.m))by.set(r.m,new Map());by.get(r.m).set(r.d,r);if(r.d<=day(today()))dates.add(r.d)}
- const ms=[...by.keys()].sort((a,b)=>a.localeCompare(b,'ru')),dt=g('pvD'),sel=g('pvM'),names=g('names9'),storage='vds.kubov.group.2';
- function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
- function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{say('Выбор не сохранён. Хранилище недоступно.')}}
- const chosen=new Set(Array.isArray(read(storage))?read(storage):[]),ds=[...dates].sort((a,b)=>b-a);
- if(!ds.length)throw Error('Нет доступных дат');
- dt.replaceChildren(...ds.map(d=>new Option(iso(d),d)));dt.value=ds.find(d=>d<day(today()))??ds[0];
- const fields=['plan','base','step','cap','salary','other'],labels=['План CR, %','K2 при 100%, ₽','За 1 п.п., ₽','Предел, %','Оклад, ₽','Прочие, ₽'];
- let month,scope;
- g('rates9').replaceChildren(...fields.map((k,i)=>{const l=el('label',labels[i]),u=el('input');u.type='number';u.min=0;u.max=i?100000000:100;u.step=i?'1':'0.01';u.id='r9_'+k;l.append(u);return l}));
- function setup(){
- month=iso(+dt.value).slice(0,7);scope=storage+'.'+month;
- const x=read(scope)||window.ruleFor9(month);
- fields.forEach(k=>g('r9_'+k).value=x[k]??'');g('ack9').checked=!!x.ack;g('tail9').checked=false;draw()}
- function draw(){
- const cut=+dt.value,end=day(month+'-01')+31-(+iso(day(month+'-01')+31).slice(-2)),start=end-27,tail=g('tail9').checked&&cut<end;
- const x={period:'fixed',ack:g('ack9').checked};for(const k of fields){const u=g('r9_'+k);x[k]=u.value&&u.validity.valid?Number(u.value):null}
- const selected=ms.filter(m=>chosen.has(m)),prior=sel.value;
- g('size9').textContent='Состав группы · '+selected.length+' из '+ms.length+'   ▾';
- g('interval9').textContent='Мотивация · '+iso(start)+' — '+iso(end);
- sel.replaceChildren(...selected.map(m=>new Option(m,m)));if(selected.includes(prior))sel.value=prior;
- const body=g('group9');body.replaceChildren();let ok=0,O=0,S=0,F=0,H=0;
- const exact=cut===end&&cut<day(today()),prefix=exact?'':'≈ ';
- const pc=(s,o)=>o?prefix+pct(ratio(s,o)):'—';
- const data=new Map();
- for(const m of selected){
- const map=by.get(m),o=cut>=start&&infer9(map,'o',start,cut,end,tail),s=cut>=start&&infer9(map,'s',start,cut,end,tail);
- if(!o||!s){body.append(tr([m,'—','—','—','—','—','—','—']));continue}
- data.set(m,{o,s});ok++;O+=o.v;S+=s.v;F+=o.f;H+=s.f;
- const cr=ratio(s.f,o.f),pay=window.payFor9(o.f,s.f,x),income=pay!=null&&x.salary!=null&&x.other!=null?pay+x.salary+x.other:null;
- body.append(tr([m,prefix+fmt(o.v),prefix+fmt(s.v),pc(s.v,o.v),pc(s.f,o.f),cr!=null&&x.plan>0&&x.plan<=100?pct(cr*100/x.plan):'—',fmt(pay),fmt(income)]))}
- if(ok)body.append(tr(['Итого · '+ok,prefix+fmt(O),prefix+fmt(S),pc(S,O),pc(H,F),'—','—','—']));
- g('quality9').textContent=(cut<start?'Период ещё не начался.':exact?'Итог строки конца месяца. Это факт только для выгрузки после закрытия месяца.':(tail?'Оценка по пустым будущим дням. ':'Оценка по изменениям за 28 дней. ')+'С '+iso(start)+' по '+iso(cut)+'. Прогноз и доход ориентировочные.')+' '+(chosen.size-selected.length?'Отсутствуют в файле: '+(chosen.size-selected.length)+'. ':'')+(ok<selected.length?'Без расчёта: '+(selected.length-ok)+' (проверьте пропуски или допущение). ':'')+(!selected.length?'Отметьте сотрудников в составе группы.':'');
- sel.onchange=()=>{const z=data.get(sel.value),map=by.get(sel.value);
- g('bounds9').textContent=z?'Возможные объёмы по срезам до выбранной даты · оформлено '+z.o.lo+'–'+z.o.hi+', отгружено '+z.s.lo+'–'+z.s.hi:'Недостаточно согласованных данных';
- const rows=[];for(let i=start;i<=cut;i++){const r=map?.get(i);rows.push(tr([iso(i),fmt(z?.o.a[i-start]),fmt(z?.s.a[i-start]),fmt(r?.o),fmt(r?.s)]))}g('pvRows').replaceChildren(...rows)};sel.onchange();return x}
- function list(){names.replaceChildren(...ms.filter(m=>nameKey(m).includes(nameKey(g('find9').value))).map(m=>{const l=el('label',m),u=el('input');u.type='checkbox';u.value=m;u.checked=chosen.has(m);l.prepend(u);return l}))}
- function changed(){save(storage,[...chosen]);draw()}
- names.onchange=e=>{const u=e.target;u.checked?chosen.add(u.value):chosen.delete(u.value);changed()};
- g('find9').value='';g('find9').oninput=list;g('all9').onclick=()=>{names.querySelectorAll('input').forEach(u=>chosen.add(u.value));list();changed()};g('none9').onclick=()=>{chosen.clear();list();changed()};
- dt.onchange=setup;g('tail9').onchange=draw;g('rates9').onchange=g('ack9').onchange=()=>save(scope,draw());
- list();setup();g('pick9').open=!ms.some(m=>chosen.has(m));document.body.classList.add('pivot9');pv.hidden=false;say(file+' · '+ms.length+' сотрудников · '+p.rows.size+' срезов. Новый файл заменяет предыдущий просмотр.')
+let book=null,previous=null;
+const normalNames=names,normalRender=render,normalCSV=g('export').onclick;
+names=function(p){return book?book.people.filter(m=>inScope(m,orgScope,false)):normalNames(p)};
+function sliceBook(parsed,file,now){
+ const people=new Map(),dates=new Set();
+ for(const r of parsed.rows.values()){
+  if(!people.has(r.m))people.set(r.m,new Map());
+  people.get(r.m).set(r.d,r);if(r.d<=now)dates.add(r.d)
+ }
+ const available=[...dates].sort((a,b)=>b-a);
+ if(!available.length)throw Error('Нет доступных дат');
+ const match=file.match(/(?:^|\D)(\d{1,2})[.](\d{1,2})(?:[.](20\d{2}))?(?!\d)/);
+ const hint=match&&available.find(d=>iso(d).slice(5)===match[2].padStart(2,'0')+'-'+match[1].padStart(2,'0')&&(!match[3]||iso(d).startsWith(match[3])));
+ return {file,people:[...people.keys()].sort((a,b)=>a.localeCompare(b,'ru')),by:people,dates,cut:hint??available.find(d=>d<now)??available[0],hint:hint!=null}
 }
+function totalsFor(data,ns,cut){
+ const raw=ns.map(m=>data.by.get(m)?.get(cut));
+ const complete=raw.filter(r=>r?.o!=null&&r.s!=null);
+ const sum=(arr,k)=>arr.length?arr.reduce((v,r)=>v+r[k],0):null;
+ const o=sum(complete,'o'),s=sum(complete,'s');
+ return {o,s,cr:ratio(s,o),n:complete.length,total:ns.length,
+ knownO:sum(raw.filter(r=>r?.o!=null),'o'),knownS:sum(raw.filter(r=>r?.s!=null),'s')}
+}
+function forecastFor(data,ns,cut){
+ const month=iso(cut).slice(0,7),next=day(month+'-01')+31,end=next-Number(iso(next).slice(-2)),start=end-27;
+ const rows=ns.map(m=>{
+ const map=data.by.get(m),o=cut>=start?infer9(map,'o',start,cut,end,false):null,s=cut>=start?infer9(map,'s',start,cut,end,false):null;
+ return {m,o,s}});
+ const valid=rows.filter(r=>r.o&&r.s);
+ const total=(k,f)=>valid.length?valid.reduce((n,r)=>n+r[k][f],0):null;
+ return {start,end,n:valid.length,o:total('o','v'),s:total('s','v'),fo:total('o','f'),fs:total('s','f')}
+}
+const summary=el('div');summary.id='rollingHome';g('r8Quality').after(summary);
+const style=el('style',`
+body.kubovHome #latest,body.kubovHome #vdsHPlanning,body.kubovHome #vdsHDay,body.kubovHome #vdsHAdvanced,body.kubovHome #r8Analytics,body.kubovHome #r8Forecast details,body.kubovHome #r8Tiers,body.kubovHome #r8Rule .tablewrap,body.kubovHome #cp51Import,body.kubovHome #r8Period{display:none!important}
+body.kubovHome #cp51People{max-height:400px;overflow:auto}
+#rollingHome .tablewrap{max-height:340px;margin-top:12px;overflow:auto}
+#rollingHome th{position:sticky;top:0;z-index:1}#rollingHome button{padding:4px 8px}
+#rollingHome tr.active{background:#fff2f3}body.kubovHome #r8Facts b{font-size:clamp(18px,2vw,30px)}
+`);document.head.append(style);
+function leave(){
+ if(!book)return;
+ book=null;document.body.classList.remove('kubovHome');summary.replaceChildren();
+ source=previous.source;orgScope=previous.scope;g('month').value=previous.month;g('cut').value=previous.cut;
+ syncNames();g('manager').value=previous.manager;
+ g('export').onclick=normalCSV;g('export').textContent='Выгрузить мотивацию CSV';
+ g('teamPanel').parentElement.hidden=previous.team;g('r8Period').closest('label').hidden=previous.period;
+ undo.hidden=!rollback;previous=null
+}
+function showPivot(p,file){
+ const data=sliceBook(p,file,day(today()));
+ if(!book)previous={source,scope:orgScope,month:g('month').value,cut:g('cut').value,manager:g('manager').value,team:g('teamPanel').parentElement.hidden,period:g('r8Period').closest('label').hidden};
+ book=data;source='Кубы · '+data.people.length+' чел.';orgScope='company';g('manager').value='';
+ g('month').value=iso(data.cut).slice(0,7);g('cut').value=iso(data.cut);
+ p6Run++;p6Worker?.terminate();p6Worker=null;p6Ready=null;p6SetBusy(false);
+ document.body.classList.add('kubovHome');undo.hidden=true;
+ g('teamPanel').parentElement.hidden=true;g('r8Period').closest('label').hidden=true;
+ say(file+' · '+data.people.length+' чел. · '+p.rows.size+' срезов. '+(data.hint?'Дата по имени файла: ':'Автоматическая дата: ')+iso(data.cut)+'. Дату можно изменить в календаре.');
+ render();g('r6Quick').scrollIntoView({block:'start'})
+}
+function paintSlices(){
+ const date=g('cut'),month=g('month').value;
+ if(!/^\d{4}-\d{2}$/.test(month))return;
+ const first=day(month+'-01'),next=first+31,end=next-Number(iso(next).slice(-2));
+ if(!date.value.startsWith(month)||day(date.value)>book.cut)date.value=iso(Math.min(end,book.cut));
+ if(!date.value.startsWith(month)){g('month').value=iso(book.cut).slice(0,7);return paintSlices()}
+ const cut=day(date.value),all=syncNames(),manager=g('manager').value,ns=manager?[manager]:all;
+ paintOrg();g('sourceTag').textContent=source;g('orgInfo').textContent=all.length+' из '+book.people.length+' сотрудников · Кубы';
+ const t=totalsFor(book,ns,cut),f=forecastFor(book,ns,cut);
+ const rule=window.homeRule(),plan=ns.length&&ns.every(m=>['leo','sep'].includes(managerGroup(m,false)))?rule.plan:null;
+ const k=cr=>cr!=null&&plan?cr*100/plan:null;
+ const span=iso(cut-27)+' — '+iso(cut);
+ const timeline=g('timeline');timeline.replaceChildren();timeline.style.setProperty('--days',end-first+1);
+ for(let d=first;d<=end;d++){
+ const b=el('button',String(d-first+1).padStart(2,'0'));
+ b.disabled=!book.dates.has(d)||d>book.cut;b.title=iso(d);b.className=(b.disabled?'missing':'actual')+(d===cut?' selected':'');
+ b.onclick=()=>{date.value=iso(d);render()};timeline.append(b)
+ }
+ for(const b of g('vdsMonths').children){b.setAttribute('aria-pressed',String(month.endsWith('-'+b.dataset.month)));b.disabled=![...book.dates].some(d=>iso(d).startsWith(month.slice(0,5)+b.dataset.month))}
+ g('period').textContent='Окно мотивации · '+iso(f.start)+' — '+iso(f.end);
+ g('elapsed').textContent='Срез '+iso(cut);
+ g('r8Windows').textContent=(manager||'Выбранное подразделение')+' · Кубы за 28 дней · '+span;
+ const cards=(id,rows)=>g(id).replaceChildren(...rows.map(row=>kpi(...row)));
+ const coverage=t.n+' из '+t.total+' с полными данными';
+ const full=t.n===t.total&&t.n>0;
+ cards('r8Facts',[['Конверсия сейчас',pct(t.cr),coverage],['Оформлено',fmt(t.knownO),'Известные значения за 28 дней'],['Отгружено',fmt(t.knownS),'Известные значения за 28 дней'],['План отдела',pct(plan),'План CR на месяц'],['Выполнение KPI',pct(full?k(t.cr):null),'По текущему CR за 28 дней']]);
+ const notes=[];
+ if(!ns.length)notes.push('В выбранной группе нет сотрудников из файла. Выберите компанию или настройте состав группы.');
+ else if(!full)notes.push('Неполный срез. CR рассчитана только по полным парам ('+fmt(t.s)+' / '+fmt(t.o)+'). В объёмах учтены все известные значения.');
+ if(!plan)notes.push('План и KPI требуют заданного плана и привязки к отделу.');
+ notes.push('Оценка с начала мотивационного окна по '+iso(cut)+' · '+f.n+' из '+ns.length+' чел. · оформлено '+fmt(f.o)+' · отгружено '+fmt(f.s)+' · CR '+pct(ratio(f.s,f.o))+'.');
+ g('r8Quality').textContent=notes.join(' ');
+ const fc=ratio(f.fs,f.fo);
+ g('r8ForecastWindows').textContent='Оценка к '+iso(f.end)+' · '+f.n+' из '+ns.length+' чел.';
+ cards('r8ForecastCards',[['Прогноз CR',pct(fc),'По изменениям срезов'],['Оформления',fmt(f.fo),'Оценка'],['Отгрузки',fmt(f.fs),'Оценка'],['Прогноз KPI',pct(f.n===ns.length?k(fc):null),'При наличии плана']]);
+ g('r8ForecastNote').textContent='Скользящие срезы не содержат точных дневных фактов. Распределение по дням приблизительное.';
+ const pay=manager&&plan?window.payFor9(f.fo,f.fs,rule):null;
+ cards('r8Money',[['Прогноз K2, ₽',fmt(pay),'Личный сценарий при подтверждённой шкале']]);
+ const rows=[['Менеджер','Дата','Оформлено 28 дн.','Отгружено 28 дн.','CR 28 дн.']];
+ const wrap=el('div'),table=el('table'),head=el('tr');wrap.className='tablewrap';
+ for(const h of rows[0])head.append(el('th',h));table.append(head);
+ for(const m of all){
+ const r=book.by.get(m).get(cut),line=[m,iso(cut),fmt(r?.o),fmt(r?.s),pct(r?.cr)];rows.push(line);
+ const row=tr(line),btn=el('button',m);btn.onclick=()=>{g('manager').value=m;render()};
+ row.firstChild.replaceChildren(btn);if(m===manager)row.className='active';table.append(row)
+ }
+ const a=totalsFor(book,all,cut),total=['Итого · '+a.n+' полных пар из '+all.length,iso(cut),fmt(a.knownO),fmt(a.knownS),pct(a.cr)];
+ rows.push(total);table.append(tr(total));wrap.append(table);
+ const back=el('button','Вся выбранная группа');back.onclick=()=>{g('manager').value='';render()};
+ summary.replaceChildren(back,wrap);
+ g('export').disabled=!all.length;g('export').textContent='Сводка группы CSV';g('export').onclick=()=>download('CR28_'+iso(cut)+'.csv',rows)
+}
+render=function(...args){if(book)return paintSlices();return normalRender.apply(this,args)};
 const originalMapping=showMapping;
 for(const [k,v] of Object.entries(cols))if(k!=='g')aliases[k]=v;
 next=async function(){
@@ -1322,10 +1377,10 @@ next=async function(){
   say('Читаем '+f.name+'…');if(f.size>20*1024*1024)throw Error('Файл больше 20 МБ');let sheets;
   if(/\.zip$/i.test(f.name)){const z=await unzip(await f.arrayBuffer(),true);if(z.size!==1)throw Error('В ZIP нужна одна книга XLSX');sheets=await xlsx(await z.values().next().value());}else if(/\.xlsx$/i.test(f.name))sheets=await xlsx(await f.arrayBuffer());else if(/\.(csv|tsv|txt)$/i.test(f.name)){const bytes=await f.arrayBuffer();let data;try{data=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{data=new TextDecoder('windows-1251').decode(bytes);}const lines=data.split(/\r?\n/);const h=lines.slice(0,50).findIndex(line=>{try{const row=csvParse(line)[0]||[];return uniqueCol(row,cols.d)>=0&&uniqueCol(row,cols.m)>=0&&['o','s','q'].some(k=>uniqueCol(row,cols[k])>=0);}catch{return false;}});if(h>0)data=lines.slice(h).join('\n');sheets=[{name:'Текст',rows:await p6ParseCsv(data),epoch:1900}];}else throw Error('Поддерживаются XLSX, CSV и TSV');
   if(token!==epoch)return;if(!sheets.length)throw Error('Нет листов');
-  const pivot=pivotRead(sheets);if(pivot){showPivot(pivot,f.name);return;}leave();
+  const pivot=pivotRead(sheets);if(pivot){showPivot(pivot,f.name);return;}
   const parsed=parseDirect(sheets,f.name,source.startsWith('ДЕМО')?new Map():store,source.startsWith('ДЕМО')?new Map():orgAssignments);
-  if(parsed){commit(parsed,f.name);active=null;g('mapping').hidden=true;}
-  else{const best=sheets.map(s=>findHeader(s.rows)).reduce((a,b,i)=>b.score>a.score?{...b,index:i}:a,{score:-1,index:0,i:0});active={name:f.name,sheets,index:best.index,header:best.i};originalMapping();for(let n=g('mapping');n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;say('Формат не распознан. Проверьте сопоставление колонок; данные не изменены.',true);}
+  if(parsed){leave();commit(parsed,f.name);active=null;g('mapping').hidden=true;}
+  else{leave();const best=sheets.map(s=>findHeader(s.rows)).reduce((a,b,i)=>b.score>a.score?{...b,index:i}:a,{score:-1,index:0,i:0});active={name:f.name,sheets,index:best.index,header:best.i};originalMapping();for(let n=g('mapping');n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;say('Формат не распознан. Проверьте сопоставление колонок; данные не изменены.',true);}
  }catch(e){if(token===epoch)say(f.name+': '+e.message+' — файл не добавлен.',true);}finally{loading=false;if(!active&&pending.length)next();}
 };
 g('files').accept='.xlsx,.zip,.csv,.tsv,.txt';g('uploadTop').textContent='Загрузить Кубов';
@@ -1337,10 +1392,10 @@ g('cp51Native').querySelector('summary').textContent='Дополнительны
 g('cp51Xlsx').onchange=()=>{const files=[...g('cp51Xlsx').files];g('cp51Xlsx').value='';enqueue(files);};
 g('cp51Read').hidden=true;for(const id of ['cp51GroupSelect','cp51Start','cp51Cut','cp51Ack'])g(id).closest('label').hidden=true;
 if(g('k47File')){g('k47File').onchange=()=>{const files=[...g('k47File').files];g('k47File').value='';enqueue(files);};for(const id of ['k47Start','k47Cut','k47Ack'])g(id).closest('label').hidden=true;g('k47Apply').hidden=true;}
-const priorReset=reset;reset=function(){rollback=null;undo.hidden=true;status.textContent='';window.vdsR9LastImport=null;return priorReset.apply(this,arguments);};
-document.querySelector('.release').textContent='v3.3 · RESET010 · Кубы';
-document.title='VI-desk · Conversion28 Workspace RESET009';
-g('downloadHtml').href='./index.html';g('downloadHtml').download='VI-desk_RESET009_Public.html';
+const priorReset=reset;reset=function(){leave();rollback=null;undo.hidden=true;status.textContent='';window.vdsR9LastImport=null;return priorReset.apply(this,arguments);};
+document.querySelector('.release').textContent='v3.3 · RESET011.1 · Кубы';
+document.title='VI-desk · Conversion28 Workspace RESET011.1';
+g('downloadHtml').href=location.href.split('#')[0];g('downloadHtml').download='VI-Desk_RESET011.1.html';
 status.textContent='Загрузите XLSX, CSV или ZIP с одним XLSX. План месяца и шкала мотивации остаются без изменений.';
 })();
 
